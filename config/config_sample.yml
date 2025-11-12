@@ -1,0 +1,19 @@
+# Art Gallery Parser Configuration
+# Art Gallery Parser Configuration
+
+# Database settings (MariaDB)
+db:
+  host: '127.0.0.1'
+  port: '3306'
+  database: 'ai_gallery_parser'
+  user: 'root'
+  password: 'password'
+
+# OpenAI API settings
+openai:
+  api_key: 'your-openai-api-key-here'
+  model: 'gpt-4o-mini'
+  max_tokens: 4000
+  temperature: 0.1
+  timeout: 60
+

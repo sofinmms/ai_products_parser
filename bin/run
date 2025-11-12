@@ -1,0 +1,137 @@
+#!/usr/bin/env ruby
+$:.unshift(File.expand_path('../lib', __dir__))
+
+require 'thor'
+require 'o14/autoload_o14'
+require 'autoload'
+
+class App < Thor
+  class_option :log_level, type: :string, default: 'DEBUG'
+  class_option :log_filename, type: :string, default: nil
+
+  def initialize(*args)
+    super
+    initialize_logger
+  end
+
+  desc 'fetch_page_content', 'fetch page content with browser'
+  def fetch_page_content
+    puts "Fetching page content..."
+    puts "=" * 50
+    
+    Parser::ArtGalleryParser.fetch_page_content("https://www.guggenheim.org/artwork/artist/lida-abdul", true)
+    puts "Page content fetched successfully"
+    puts "=" * 50
+  end
+
+  desc 'process_artists_url', 'process artist url for Guggenheim Museum'
+  def process_artists_url
+    puts "Starting Artist URL Processor..."
+    puts "Target site: Guggenheim Museum"
+    puts "Using OpenAI LLM for intelligent content extraction"
+    puts "=" * 50
+    
+    Parser::ArtGalleryParser.process_artists_url("https://www.guggenheim.org/artwork/artist/",186, true)
+  end
+
+  desc 'process_artists_urls', 'process artists urls for James Fuentes, 56 Henry, Guggenheim Museum'
+  def process_artists_urls
+    puts "Starting Artists URLs Processor..."
+    puts "Target sites: James Fuentes, 56 Henry, Guggenheim Museum"
+    puts "Using OpenAI LLM for intelligent content extraction"
+    puts "=" * 50
+    
+    Parser::ArtGalleryParser.process_artists_urls
+  end
+
+
+  desc 'process_artist_url', 'process artist urls for James Fuentes, 56 Henry, Guggenheim Museum'
+  def process_artist_url
+    puts "Starting Artist URLs Processor..."
+    puts "Target sites: James Fuentes, 56 Henry, Guggenheim Museum"
+    puts "Using OpenAI LLM for intelligent content extraction"
+    puts "=" * 50
+    
+    Parser::ArtGalleryParser.process_artist_url("https://www.guggenheim.org/artwork/artist/lida-abdul", "#content div section article a", true)
+  end
+  desc 'art_gallery_parser', 'run art gallery parser for James Fuentes, 56 Henry, Guggenheim Museum'
+  def art_gallery_parser
+    puts "Starting Art Gallery Parser..."
+    puts "Target sites: James Fuentes, 56 Henry, Guggenheim Museum"
+    puts "Using OpenAI LLM for intelligent content extraction"
+    puts "=" * 50
+    
+    # Run the parser
+    Parser::ArtGalleryParser.run
+    
+    puts "=" * 50
+    puts "Generating output files..."
+    
+    # Generate output files
+    Parser::ArtGalleryParser.generate_output_files
+    
+    puts "Art Gallery Parser completed successfully!"
+    puts "Check the 'scraped_files/' directory for results"
+  end
+
+  desc 'test_connection', 'test database and configuration connection'
+  def test_connection
+    puts "Testing connections..."
+    puts "=" * 50
+    
+    # Test database connection
+    puts "Testing database connection..."
+    db = O14::DB.get_db
+    puts "Database connected successfully"
+    
+    # Test configuration
+    puts "Testing configuration..."
+    config = O14::Config.get_config
+    puts "Configuration loaded"
+    
+    # Check OpenAI API key
+    if config.openai['api_key'] == 'your-openai-api-key-here'
+      puts "Please set your OpenAI API key in config/config.yml"
+      puts "Get your API key from: https://platform.openai.com/api-keys"
+      exit 1
+    else
+      puts "OpenAI API key configured"
+    end
+    
+    puts "All connections successful!"
+  end
+
+  desc 'test_llm', 'test LLM functionality'
+  def test_llm
+    puts "Testing LLM functionality..."
+    puts "=" * 50
+    
+    # Load test LLM file if it exists
+    if File.exist?(File.expand_path('../lib/test_llm.rb', __dir__))
+      require_relative '../lib/test_llm'
+      TestLLM.run
+      puts "LLM test completed"
+    else
+      puts "test_llm.rb not found"
+    end
+  end
+
+         desc 'init_db', 'initialize database tables'
+         def init_db
+           puts "Initializing database..."
+           puts "=" * 50
+           
+           O14::DBInit.create_tables
+           puts "Database initialized successfully"
+         end
+
+
+
+  private
+
+  def initialize_logger
+    O14::ProjectLogger.get_logger options[:log_level], options[:log_filename]
+  end
+end
+
+App.start

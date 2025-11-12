@@ -1,0 +1,7 @@
+*DS_Store
+config/*
+!config/config_sample.yml
+logs/*
+!logs/.gitkeep
+package-lock.json
+scraped_files/*
